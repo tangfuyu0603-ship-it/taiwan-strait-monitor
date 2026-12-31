@@ -1,8 +1,9 @@
-"""產生航行警告地圖頁。公告文字放在 JSON 資料區塊，由 map.js 以純文字顯示。"""
+"""產生地圖頁。公告文字放在 JSON 資料區塊，由 map.js 以純文字顯示。"""
 import json
 from datetime import datetime, timedelta
 from pathlib import Path
 
+from . import features
 from .warnzh import describe
 from .gpsjam import level
 from .h3cells import CELLS
@@ -25,6 +26,16 @@ def _swatch(style):
     return f'<i class="sw" style="{style}"></i>'
 
 
+_WARNING_KEYS = (
+    (_swatch("border:2px solid #d1495b;background:#d1495b33"), "演訓射擊警告區"),
+    (_swatch("border:2px dashed #7b4fc9;background:#7b4fc933"), "火箭／太空殘骸落區"),
+)
+_WARNING_SOURCE = """<p><span class="tag">已確認</span> 官方公布的航行警告。出典：<a href="https://www1.kaiho.mlit.go.jp/TUHO/keiho/navarea11_en.html">海上保安庁ホームページ</a>（座標與期間由本程式解析，非原始政府圖資）。</p>
+"""
+_WARNING_LIMIT = "<p>航行警告只有日本發布的警告，<b>不含中國海事局大部分公告</b>；地圖上沒有不代表沒有演訓。多數公告沒寫是哪一國，不排除是我國的。期間內不一定每天每時段都在進行，請看原文。</p>"
+_NO_WARNINGS = "<p>這個版本<b>沒有演訓警告區</b>；地圖上沒有不代表沒有演訓。</p>"
+
+
 def _legend():
     rows = [
         (_icon(_PLANE, "#e8590c") + _icon(_SHIP, "#e8590c"), "中國軍機／軍艦、公務船"),
@@ -34,8 +45,7 @@ def _legend():
         (_swatch("border-top:3px solid #5b5f66;height:0"), "當天軌跡"),
         (_swatch("width:8px;height:8px;border-radius:50%;background:#2b8a3e"), "民用船舶（預設不顯示）"),
         (_swatch("width:8px;height:8px;border-radius:50%;background:#868e96"), "民用航空（預設不顯示）"),
-        (_swatch("border:2px solid #d1495b;background:#d1495b33"), "演訓射擊警告區"),
-        (_swatch("border:2px dashed #7b4fc9;background:#7b4fc933"), "火箭／太空殘骸落區"),
+        *(_WARNING_KEYS if features.WARNINGS else ()),
         (_swatch("background:#d03b3b88"), "GPS 干擾：高（超過 10%）"),
         (_swatch("background:#e0a10088"), "GPS 干擾：中（2–10%）"),
         (_swatch("background:#0ca678;border-radius:50%"), "沒報身分的船（衛星看到的）"),
@@ -78,18 +88,17 @@ __NAV__
  <label><input type="checkbox" id="all"> 顯示全部期間</label></div>
 <div class="stage"><div id="map"></div>
 <details id="about"><summary>資料來源與限制</summary>
-<p><span class="tag">已確認</span> 官方公布的航行警告。出典：<a href="https://www1.kaiho.mlit.go.jp/TUHO/keiho/navarea11_en.html">海上保安庁ホームページ</a>（座標與期間由本程式解析，非原始政府圖資）。</p>
-<p><span class="tag">觀測</span> 飛機與船舶自己廣播的位置（<a href="https://adsb.lol">adsb.lol</a> ODbL、<a href="https://adsb.fi">adsb.fi</a>、<a href="https://openwaters.io/ais/">Open Waters AIS</a>／<a href="https://www.aishub.net">AISHub</a>）。
- <span class="tag">推測</span> 軍方／公務分類是依旗籍、類型、船名判斷。不收我國軍機軍艦。</p>
+__WARNING_SOURCE__<p><span class="tag">觀測</span> 飛機與船舶自己廣播的位置（<a href="https://adsb.lol">adsb.lol</a> ODbL、<a href="https://adsb.fi">adsb.fi</a>、<a href="https://openwaters.io/ais/">Open Waters AIS</a>／<a href="https://www.aishub.net">AISHub</a>）。
+ <span class="tag">推測</span> 軍方／公務分類是依旗籍、類型、船名判斷。盡量排除我國軍機軍艦，無法保證完全沒有。</p>
 <p><span class="tag">推測</span> GPS 干擾格點來自 <a href="https://gpsjam.org">GPSJam</a>，由飛機自報的導航精度推估，每日一份、晚一天；沒有飛機經過的地方看不出來。</p>
 <p><span class="tag">推測</span> 船平常會廣播自己是誰、在哪裡。「沒報身分」是衛星看到了、卻沒收到廣播，多半是小漁船。資料晚幾天，台灣近岸不顯示。<a href="https://globalfishingwatch.org">Powered by Global Fishing Watch</a></p>
-<p>軍機與軍艦常關閉訊號，<b>沒看到不代表不存在</b>；每小時取樣一次，軌跡很粗。民用圖層只顯示最近一次。</p>
-<p>航行警告只有日本發布的警告，<b>不含中國海事局大部分公告</b>；地圖上沒有不代表沒有演訓。期間內不一定每天每時段都在進行，請看原文。</p>
+<p>軍機與軍艦常關閉訊號，<b>沒看到不代表不存在</b>；每小時取樣一次，軌跡很粗。民用圖層只顯示最近一次。<b>不可用於航行或飛航。</b></p>
+__WARNING_LIMIT__
 </details>
 __LEGEND__
 </div>
 <div id="count"></div>
-<script type="application/json" id="data">__DATA__</script>
+<script type="application/json" data-warnings="__HAS_WARNINGS__" id="data">__DATA__</script>
 <script type="application/json" id="positions">__POSITIONS__</script>
 <script type="application/json" id="gps">__GPS__</script>
 <script type="application/json" id="gfw">__GFW__</script>
@@ -166,7 +175,11 @@ def _gfw(store):
 
 
 def render_map(store):
-    items = _warning_items(store)
+    shown = features.WARNINGS
+    items = _warning_items(store) if shown else []
     page = _PAGE.replace("__STYLE__", STYLE).replace("__NAV__", nav("map.html")).replace("__LEGEND__", _legend())
+    page = (page.replace("__WARNING_SOURCE__", _WARNING_SOURCE if shown else "")
+            .replace("__WARNING_LIMIT__", _WARNING_LIMIT if shown else _NO_WARNINGS)
+            .replace("__HAS_WARNINGS__", "1" if shown else "0"))
     gps = json.dumps(_gps_cells(store), ensure_ascii=False).replace("<", "\\u003c")
     return page.replace("__GFW__", _embed(_gfw(store))).replace("__GPS__", gps).replace("__POSITIONS__", _embed(_positions(store))).replace("__DATA__", _embed(items))

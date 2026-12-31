@@ -72,6 +72,10 @@ class Store:
     def health(self):
         return [dict(r) for r in self.db.execute("SELECT * FROM health ORDER BY name")]
 
+    def forget_health(self, name):
+        with self.db:
+            self.db.execute("DELETE FROM health WHERE name=?", (name,))
+
     def correct(self, day: date, **values):
         unknown = set(values) - set(FIELDS)
         if unknown:

@@ -2,6 +2,7 @@
 from datetime import date, datetime, timedelta
 from statistics import mean, pstdev
 
+from . import features
 from .dashboard import CHARTS
 from .parse import TAIPEI, missing
 
@@ -15,11 +16,12 @@ def series(store):
     """指標名稱 -> {日期: 數值}。沒抓到的日子不列入，不當成零。"""
     result = {label: {r["day"]: r[field] for r in store.daily() if r[field] is not None}
               for field, label in CHARTS}
-    warnings = {}
-    for w in store.warnings():
-        day = datetime.fromisoformat(w["start"]).astimezone(TAIPEI).date().isoformat()
-        warnings[day] = warnings.get(day, 0) + 1
-    result["航行警告起始數"] = warnings
+    if features.WARNINGS:
+        warnings = {}
+        for w in store.warnings():
+            day = datetime.fromisoformat(w["start"]).astimezone(TAIPEI).date().isoformat()
+            warnings[day] = warnings.get(day, 0) + 1
+        result["航行警告起始數"] = warnings
     # 每天各類的最高同時在場數
     observed = {name: {} for name in OBSERVED}
     for taken_at, category, n in store.count_history():
@@ -74,9 +76,10 @@ def summary(store, now=None):
         lines.append(f"- 國防部數字（{row['day']}，{'軍聞社' if row['official_source'] else '經媒體轉述'}）：" + "、".join(parts))
     else:
         lines.append("- 國防部每日數字：近兩天沒有抓到（不代表沒有活動）。")
-    active = [w for w in store.warnings()
-              if w["listed"] and (not w["end"] or w["end"][:10] >= since)]
-    lines.append(f"- 日本發布、仍有效或尚未生效的航行警告：{len(active)} 則")
+    if features.WARNINGS:
+        active = [w for w in store.warnings()
+                  if w["listed"] and (not w["end"] or w["end"][:10] >= since)]
+        lines.append(f"- 日本發布、仍有效或尚未生效的航行警告：{len(active)} 則")
     official = [e for e in store.events(since) if e["category"] == "官方聲明"]
     lines += [f"- {e['day']} {e['source']}：{e['title']}" for e in official[:12]]
 
@@ -115,6 +118,7 @@ def summary(store, now=None):
     lines += ["", "## 限制",
               "- 軍機與軍艦常關閉訊號，沒看到不代表不存在。",
               "- 浪高與風速是氣象模式值，不是實測。",
-              "- 偏離基準只表示數量和過去不同，不代表原因或意圖。",
-              "- 航行警告只含日本發布者。"]
+              "- 偏離基準只表示數量和過去不同，不代表原因或意圖。"]
+    if features.WARNINGS:
+        lines.append("- 航行警告只含日本發布者。")
     return "\n".join(lines) + "\n"

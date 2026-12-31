@@ -1,6 +1,8 @@
 import unittest
+from unittest import mock
 from datetime import date, timedelta
 
+from strait import features
 from strait.dashboard import render
 from strait.mapview import render_map
 from strait.pages import render_summary, render_timeline
@@ -39,7 +41,8 @@ class TilesTest(unittest.TestCase):
 
 class LegendTest(unittest.TestCase):
     def test_map_explains_every_symbol(self):
-        legend = render_map(Store(":memory:")).split('id="legend"')[1].split("</details>")[0]
+        with mock.patch.object(features, "WARNINGS", True):
+            legend = render_map(Store(":memory:")).split('id="legend"')[1].split("</details>")[0]
         for label in ("飛機", "船舶", "中國", "其他外國", "民用", "演訓射擊", "火箭", "軌跡"):
             self.assertIn(label, legend)
 

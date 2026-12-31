@@ -15,7 +15,8 @@ A small Windows app that collects public information about the Taiwan Strait eve
 - **Not seeing something does not mean it is not there.** Military aircraft and ships often switch off their signals.
 - **This is not a warning system.** Data updates once an hour. In an emergency, follow government announcements.
 - **No "probability of war"** or other numbers without a basis.
-- **It does not collect the positions or deployment of Taiwan's own forces**, and does no targeting or attack planning.
+- **Not for navigation or flight.** Positions can be wrong, late or missing.
+- **It does not set out to collect the positions or deployment of Taiwan's own forces**, and does no targeting or attack planning. Recognisable Taiwanese military aircraft and ships are filtered out, but the data comes from public signals and satellites, so this cannot be guaranteed.
 - Personal, non-commercial use only, because some data sources require it.
 
 ## Features
@@ -23,7 +24,7 @@ A small Windows app that collects public information about the Taiwan Strait eve
 | Page | Contents |
 |---|---|
 | Overview (總覽) | Daily figures from Taiwan's defence ministry: PLA aircraft, median line crossings, navy ships and official ships; 90-day trends; status of each data source |
-| Map (地圖) | Exercise and rocket-debris warning areas, military/government aircraft and ships of China and other foreign countries, GPS interference, ships seen by satellite that did not identify themselves; drag the date to replay |
+| Map (地圖) | Military/government aircraft and ships of China and other foreign countries, GPS interference, ships seen by satellite that did not identify themselves; drag the date to replay |
 | Event timeline (事件時間軸) | Official statements, news and analysis from the last 30 days, as titles with links to the original |
 | Daily summary (每日摘要) | Comparison with the previous 30/90-day average, flagging clear deviations; produced by fixed rules, no AI |
 | Armaments (軍備) | PLA missiles, ships, aircraft and warheads, with the change from the previous US report |
@@ -136,12 +137,11 @@ Only titles, links, dates or values are stored; no article text.
 
 ### Deliberately not used
 
-Taiwan MND website (`robots.txt` disallows), China MSA (returns 403), PLATracker (scraping forbidden), paid services.
+Taiwan MND website and Japan Coast Guard navigation warnings (`robots.txt` disallows), China MSA (returns 403), PLATracker (scraping forbidden), paid services.
 
 ## Known limitations
 
-- Navigation warnings are only those issued by Japan. Most China MSA notices and all aviation notices (NOTAM) are missing.
-- A warning's validity is its whole start-to-end range; activity may not take place every day or hour. Read the original notice.
+- Exercises, navigation warnings and aviation notices (NOTAM) are not included; nothing on the map does not mean there is no exercise.
 - News feeds keep only recent items, so days when the app was closed may not be recoverable.
 - Military/government classification is inferred from public fields such as nationality, type and name, and can be wrong.
 - Positions are sampled once an hour. They are not live and tracks are coarse.

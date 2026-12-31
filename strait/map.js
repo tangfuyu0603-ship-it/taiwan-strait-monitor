@@ -1,7 +1,9 @@
 "use strict";
 // 公告文字來自外部，一律用 textContent 放進畫面，不當 HTML 解讀。
 const items = JSON.parse(document.getElementById("data").textContent);
-const COLORS = { "演訓射擊": "#d1495b", "火箭／太空殘骸": "#7b4fc9" };
+// 公開版沒有航行警告，連圖層開關都不要出現
+const hasWarnings = document.getElementById("data").dataset.warnings === "1";
+const COLORS = hasWarnings ? { "演訓射擊": "#d1495b", "火箭／太空殘骸": "#7b4fc9" } : {};
 
 const positions = JSON.parse(document.getElementById("positions").textContent);
 const map = L.map("map", { preferCanvas: true }).setView([24.5, 121], 6);
@@ -184,6 +186,7 @@ function show() {
     }
   }
   document.getElementById("label").textContent = all.checked ? "全部期間" : toText(day);
+  document.getElementById("count").hidden = !hasWarnings;
   document.getElementById("count").textContent = items.length
     ? `航行警告顯示 ${count} 則（資料庫共 ${items.length} 則）`
     : "尚無航行警告。";

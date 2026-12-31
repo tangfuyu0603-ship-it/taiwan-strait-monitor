@@ -17,6 +17,8 @@ FEEDS = {
     "自由時報 即時": "https://news.ltn.com.tw/rss/all.xml",
 }
 MAX_BYTES = 5_000_000
+# Open Waters 要求寫明程式名稱、版本與聯絡網址，2027-02-01 起會拒絕沒寫的請求。
+USER_AGENT = "taiwan-strait-monitor/0.2.0 (https://github.com/tangfuyu0603-ship-it/taiwan-strait-monitor)"
 
 
 def tls_context(url):
@@ -30,7 +32,7 @@ def tls_context(url):
 
 def fetch(url, data=None, token=None):
     request = urllib.request.Request(url, data=data,
-                                     headers={"User-Agent": "strait-monitor/0.1 (personal)"})
+                                     headers={"User-Agent": USER_AGENT})
     if token:
         # 轉址時不帶出去，金鑰只送到指定的主機
         request.add_unredirected_header("Authorization", f"Bearer {token}")

@@ -32,7 +32,10 @@ from strait.mapview import SCRIPT, render_map
 from strait.parse import TAIPEI
 from strait.store import Store
 from strait.tracks import collect_tracks
-from strait.warnings import collect_warnings
+from strait import features
+
+if features.WARNINGS:
+    from strait.warnings import collect_warnings
 
 DATA = Path(__file__).parent / "data"
 PAGE = DATA / "dashboard.html"
@@ -86,7 +89,10 @@ def update(store):
     keys = load_env(DATA.parent / ".env")
     collect_gfw(store, fetch, keys.get("GFW_TOKEN"))
     collect_radar(store, fetch, keys.get("CLOUDFLARE_RADAR_TOKEN"))
-    collect_warnings(store, fetch)
+    if features.WARNINGS:
+        collect_warnings(store, fetch)
+    else:
+        store.forget_health("日本海保 航行警告")  # 舊版留下的狀態
     collect_tracks(store, fetch)
     build(store)
     for h in store.health():

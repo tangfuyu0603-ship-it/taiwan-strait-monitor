@@ -118,7 +118,7 @@ def _observed_section(counts):
     if not counts:
         return "<p>尚無資料。</p>"
     rows = "".join(f"<tr><td>{escape(k)}</td><td>{v}</td></tr>" for k, v in sorted(counts.items()))
-    return ("<p>最近一次抓取時，台海周邊收得到訊號的數量（已排除我國軍方）。分類屬推測；"
+    return ("<p>最近一次抓取時，台海周邊收得到訊號的數量（盡量排除我國軍方）。分類屬推測；"
             "沒收到訊號不代表不在場。</p><table><tr><th>類別</th><th>數量</th></tr>" + rows + "</table>")
 
 

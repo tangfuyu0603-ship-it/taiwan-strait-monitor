@@ -153,3 +153,7 @@ py -m unittest
 - Aircraft and ship classification is inferred from public fields.
 - Warning validity is the whole start-to-end range, without daily time slots; read the original notice.
 - A game mode toggled manually on the KUNKO site is not detected.
+
+## License
+
+The code is under the [MIT License](LICENSE). It covers the code only; fetched data stays under each source's terms.

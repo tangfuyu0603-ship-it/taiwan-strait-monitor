@@ -41,17 +41,18 @@ Data is labelled as one of three kinds:
 
 You need 64-bit Windows and an internet connection (tested on Windows 11).
 
-1. Download `TaiwanStraitMonitor.exe` from the [releases page](https://github.com/tangfuyu0603-ship-it/taiwan-strait-monitor/releases/latest).
-2. Double-click it. The app is not code-signed, so Windows may show a blue SmartScreen warning. Check that the file came from the page above, then choose "More info" → "Run anyway".
+1. Download `TaiwanStraitMonitorSetup.exe` (the installer) from the [releases page](https://github.com/tangfuyu0603-ship-it/taiwan-strait-monitor/releases/latest). You do not need to install Python, a compiler or anything else.
+2. Run it and tick what you want: Start menu shortcut, desktop shortcut, start with Windows (off by default). No administrator rights needed. The app is not code-signed, so Windows may show a blue SmartScreen warning. Check that the file came from the page above, then choose "More info" → "Run anyway".
 3. A small window appears and the dashboard opens in your browser. The first fetch takes a few minutes; refresh the page when it finishes.
 
 ## Daily use
 
 - **While the window is open**, data updates every hour. **Closing the window** stops it.
 - To see the pages again, press the button in the window (開啟儀表板, "open dashboard").
-- The app does not start with Windows; open it when you want it.
-- **Update**: download the new `.exe` and replace the old one. Your data is kept.
-- **Remove**: delete the `.exe` and the folder `%LOCALAPPDATA%\TaiwanStraitMonitor`.
+- Unless you ticked "Start with Windows", open the app when you want it.
+- **Update**: close the app and run the new installer. Your data is kept.
+- **Remove**: uninstall from Windows Settings → Apps; collected data is deleted only if you tick that option.
+- **Without installing**: the releases page also has `TaiwanStraitMonitor.exe`, which runs on double-click.
 
 ## Optional: two more kinds of data
 
@@ -175,6 +176,12 @@ Build the `.exe` (needs [uv](https://docs.astral.sh/uv/)); the result is in `dis
 uv run --with pyinstaller==6.22.3 pyinstaller --onefile --windowed --name TaiwanStraitMonitor --add-data "$PWD\strait\map.js;strait" desktop.py
 ```
 
+Then build the installer (needs [NSIS](https://nsis.sourceforge.io/) 3):
+
+```powershell
+& "${env:ProgramFiles(x86)}\NSIS\makensis.exe" /INPUTCHARSET UTF8 installer.nsi
+```
+
 ```
 public sources ──hourly──> strait/ (parse, drop Taiwan military data) ──> strait.db ──> local pages
 ```
@@ -183,6 +190,7 @@ public sources ──hourly──> strait/ (parse, drop Taiwan military data) �
 |---|---|
 | `desktop.py` | App window and automatic updates |
 | `run.py` | Command entry point |
+| `installer.nsi` | Installer |
 | `strait/` | Fetching, parsing, analysis, page generation |
 | `tests/` | Unit tests |
 

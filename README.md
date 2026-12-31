@@ -39,17 +39,18 @@
 
 需要 64 位元 Windows 和網路連線（在 Windows 11 上測試過）。
 
-1. 到[下載頁](https://github.com/tangfuyu0603-ship-it/taiwan-strait-monitor/releases/latest)下載 `TaiwanStraitMonitor.exe`。
-2. 雙擊開啟。程式沒有付費簽章，Windows 可能跳出藍色的 SmartScreen 警告；確認檔案是從上面的下載頁取得，再按「其他資訊」→「仍要執行」。
+1. 到[下載頁](https://github.com/tangfuyu0603-ship-it/taiwan-strait-monitor/releases/latest)下載 `TaiwanStraitMonitorSetup.exe`（安裝程式）。不需要另外安裝 Python、編譯器或其他東西。
+2. 雙擊執行，勾選要的項目：開始功能表捷徑、桌面捷徑、開機時自動啟動（預設不勾）。不需要系統管理員權限。程式沒有付費簽章，Windows 可能跳出藍色的 SmartScreen 警告；確認檔案是從上面的下載頁取得，再按「其他資訊」→「仍要執行」。
 3. 會出現一個小視窗，並自動用瀏覽器打開儀表板。第一次抓資料要等幾分鐘，完成後重新整理網頁。
 
 ## 日常使用
 
 - **視窗開著**，每小時自動更新一次；**關掉視窗**就停止。
 - 想再看網頁，按視窗上的「開啟儀表板」。
-- 程式不會隨 Windows 自動啟動，要用時再打開。
-- **更新版本**：下載新的 `.exe` 取代舊的，資料會保留。
-- **移除**：刪掉 `.exe` 和資料夾 `%LOCALAPPDATA%\TaiwanStraitMonitor`。
+- 安裝時沒勾「開機時自動啟動」的話，要用時再打開。
+- **更新版本**：關掉程式，執行新版安裝程式即可，資料會保留。
+- **移除**：在 Windows「設定 → 應用程式」解除安裝；勾「刪除已抓到的資料」才會一併刪除資料。
+- **不想安裝**：下載頁也有 `TaiwanStraitMonitor.exe`，雙擊就能用。
 
 ## 選填：多開兩種資料
 
@@ -173,6 +174,12 @@ py run.py serve
 uv run --with pyinstaller==6.22.3 pyinstaller --onefile --windowed --name TaiwanStraitMonitor --add-data "$PWD\strait\map.js;strait" desktop.py
 ```
 
+再做安裝程式（需要 [NSIS](https://nsis.sourceforge.io/) 3）：
+
+```powershell
+& "${env:ProgramFiles(x86)}\NSIS\makensis.exe" /INPUTCHARSET UTF8 installer.nsi
+```
+
 ```
 公開來源 ──每小時──> strait/（解析、濾掉我國軍事資料）──> strait.db ──> 本機網頁
 ```
@@ -181,6 +188,7 @@ uv run --with pyinstaller==6.22.3 pyinstaller --onefile --windowed --name Taiwan
 |---|---|
 | `desktop.py` | 安裝版的視窗與自動更新 |
 | `run.py` | 指令入口 |
+| `installer.nsi` | 安裝程式 |
 | `strait/` | 抓取、解析、分析、網頁產生 |
 | `tests/` | 單元測試 |
 

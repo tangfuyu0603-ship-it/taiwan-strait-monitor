@@ -3,6 +3,7 @@ import unittest
 import urllib.error
 import urllib.request
 from pathlib import Path
+from unittest import mock
 
 import desktop
 import run
@@ -38,6 +39,15 @@ class DesktopTest(unittest.TestCase):
             finally:
                 server.shutdown()
                 server.server_close()
+
+    def test_start_at_login_does_not_pop_the_browser_when_already_running(self):
+        for argv, opened in ((["app"], 1), (["app", "--minimized"], 0)):
+            with mock.patch.object(desktop, "use_home"), \
+                    mock.patch.object(desktop, "start_server", return_value=None), \
+                    mock.patch.object(desktop.sys, "argv", argv), \
+                    mock.patch.object(desktop.webbrowser, "open") as browser:
+                desktop.main()
+            self.assertEqual(browser.call_count, opened, argv)
 
 
 if __name__ == "__main__":

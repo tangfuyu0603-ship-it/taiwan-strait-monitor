@@ -84,8 +84,10 @@ def main():
         check()
         return
     address = f"http://127.0.0.1:{PORT}/dashboard.html"
+    quiet = "--minimized" in sys.argv  # 開機自動啟動：縮到工作列，不打開瀏覽器
     if start_server(run.DATA) is None:
-        webbrowser.open(address)
+        if not quiet:
+            webbrowser.open(address)
         return
     window = tkinter.Tk()
     window.title("台海情勢監測")
@@ -104,10 +106,12 @@ def main():
         while latest:
             state, detail = latest.pop(0)
             text.set(words[state].format(detail))
-            if state == "ready":
+            if state == "ready" and not quiet:
                 webbrowser.open(address)
         window.after(500, refresh)
 
+    if quiet:
+        window.iconify()
     threading.Thread(target=keep_updating, args=(lambda *s: latest.append(s),), daemon=True).start()
     refresh()
     window.mainloop()

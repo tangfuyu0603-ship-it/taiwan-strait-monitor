@@ -18,7 +18,7 @@ FEEDS = {
 }
 MAX_BYTES = 5_000_000
 # Open Waters 要求寫明程式名稱、版本與聯絡網址，2027-02-01 起會拒絕沒寫的請求。
-USER_AGENT = "taiwan-strait-monitor/0.2.0 (https://github.com/tangfuyu0603-ship-it/taiwan-strait-monitor)"
+USER_AGENT = "taiwan-strait-monitor/0.3.0 (https://github.com/tangfuyu0603-ship-it/taiwan-strait-monitor)"
 
 
 def tls_context(url):

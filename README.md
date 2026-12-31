@@ -2,95 +2,100 @@
 
 [English](README.en.md) | **繁體中文**
 
-把散在各處的台海公開資訊，每小時自動收成一份本機網頁：官方公布的數字、地圖、趨勢、事件清單與每日摘要。
+一個 Windows 小程式：每小時自動收集台海的公開資訊，整理成你電腦上的網頁。共機共艦數字、地圖、事件、每日摘要都在同一個地方看。
 
-- 只用公開資料：不登入別人的系統、不繞過付費牆或驗證碼。各來源的使用條件不同，見[資料來源與使用條件](#資料來源與使用條件)。
-- **不蒐集我國軍隊的位置與部署**；不做目標鎖定或攻擊規劃；不輸出「開戰機率」這類沒有根據的數字。
-- 資料分三類：**已確認**（官方公布）、**觀測**（感測器資料）、**推測**（分析結果）。
-- 軍機、軍艦常關閉訊號：**沒看到不代表不存在**。
-- 個人、非商業用途。資料存在自己的電腦，網頁只開放本機連線。
+**[下載最新版](https://github.com/tangfuyu0603-ship-it/taiwan-strait-monitor/releases/latest)**（免費，不用安裝 Python，不用註冊）
+
+![總覽頁：當天數字與近 90 天趨勢](images/overview.jpg)
+
+## 使用前請先知道
+
+- **沒看到不代表不存在。** 軍機、軍艦常關閉訊號，地圖上沒有不等於沒有活動。
+- **這不是警報系統。** 資料每小時更新一次，緊急狀況請以政府公告為準。
+- **不提供「開戰機率」**這類沒有根據的數字。
+- **不蒐集我國軍隊的位置與部署**，也不做目標鎖定或攻擊規劃。
+- 只限個人、非商業使用，因為部分資料來源有這項規定。
 
 ## 功能
 
-- 國防部每日共機艦數字與趨勢圖
-- 地圖：演訓射擊與火箭殘骸公告、飛機與船舶、GPS 干擾、衛星雷達偵測
-- 與前 30／90 天平均比較的異常偵測、每日摘要（不使用 AI 模型）
-- 事件時間軸（只存標題、連結、日期，保留 90 天）
-- 中共軍備消息：從新聞標題挑出新艦下水、服役、新武器亮相（只放標題與連結）
-- 軍備頁：中共飛彈、軍艦、軍機、核彈頭數量與和上一版報告的增減（美方估計，一年整理一次）
-- 資料源健康狀態：單一來源失敗不影響其他來源
+| 頁面 | 內容 |
+|---|---|
+| 總覽 | 國防部公布的每日共機、逾越中線、共艦、公務船數字，近 90 天趨勢，各資料來源是否正常 |
+| 地圖 | 演訓射擊與火箭殘骸警告區、中國與其他外國的軍方／公務機艦、GPS 干擾、衛星看到但沒報身分的船；可拖曳日期回放 |
+| 事件時間軸 | 最近 30 天的官方聲明、報導與研析，只列標題與原文連結 |
+| 每日摘要 | 和前 30／90 天平均比較，標出明顯偏離的項目；由固定規則產生，不使用 AI |
+| 軍備 | 中共飛彈、軍艦、軍機、核彈頭數量，以及和上一版美國報告的增減 |
 
-## 運作方式
+資料分成三類，畫面上會標示：
 
-```
-公開來源 ──每小時抓取──> strait/（解析、過濾我國軍事資料）──> data/strait.db
-                                                          ├─> data/*.html（本機網頁）
-                                                          ├─> data/reports/日期.md
-                                                          └─> data/export/*.json
-```
+- **已確認**：官方公布
+- **觀測**：飛機、船舶或感測器的資料
+- **推測**：由程式分析或分類的結果
+
+![軍備頁：數量與和上一版報告的增減](images/arms.jpg)
 
 ## 快速開始
 
-需要 Python 3.10 以上，不需安裝任何套件。
+需要 64 位元 Windows 和網路連線（在 Windows 11 上測試過）。
 
-```powershell
-py run.py update
-```
+1. 到[下載頁](https://github.com/tangfuyu0603-ship-it/taiwan-strait-monitor/releases/latest)下載 `TaiwanStraitMonitor.exe`。
+2. 雙擊開啟。程式沒有付費簽章，Windows 可能跳出藍色的 SmartScreen 警告；確認檔案是從上面的下載頁取得，再按「其他資訊」→「仍要執行」。
+3. 會出現一個小視窗，並自動用瀏覽器打開儀表板。第一次抓資料要等幾分鐘，完成後重新整理網頁。
 
-```powershell
-py run.py serve
-```
+## 日常使用
 
-第二個指令之後開 <http://127.0.0.1:8765/map.html>。地圖底圖與程式庫需要網路。
+- **視窗開著**，每小時自動更新一次；**關掉視窗**就停止。
+- 想再看網頁，按視窗上的「開啟儀表板」。
+- 程式不會隨 Windows 自動啟動，要用時再打開。
+- **更新版本**：下載新的 `.exe` 取代舊的，資料會保留。
+- **移除**：刪掉 `.exe` 和資料夾 `%LOCALAPPDATA%\TaiwanStraitMonitor`。
 
-## 安裝版（不用裝 Python）
+## 選填：多開兩種資料
 
-到 [下載頁](https://github.com/tangfuyu0603-ship-it/taiwan-strait-monitor/releases/latest) 下載 `TaiwanStraitMonitor.exe`（Windows），雙擊，按「開啟儀表板」。視窗開著就每小時自己抓，關掉就停。資料放在 `%LOCALAPPDATA%\TaiwanStraitMonitor`。需要金鑰的來源，把 `.env` 放在同一個資料夾。
+不設定也能用。這兩項需要自己申請免費帳號與金鑰：
 
-- 程式沒有付費簽章，Windows 第一次開啟可能跳出 SmartScreen 警告。
-- 部分來源限個人非商業使用，請只免費分享。
+| 名稱 | 多了什麼 | 申請 |
+|---|---|---|
+| `GFW_TOKEN` | 地圖上沒報身分的船、突然沒訊號的船 | [Global Fishing Watch](https://globalfishingwatch.org/our-apis/tokens) |
+| `CLOUDFLARE_RADAR_TOKEN` | 台灣網路流量與中斷 | [Cloudflare](https://dash.cloudflare.com/profile/api-tokens)（權限選 Account → Radar → Read） |
 
-自己打包：
+1. 按 `Win + R`，輸入 `%LOCALAPPDATA%\TaiwanStraitMonitor`，按 Enter。
+2. 在這個資料夾建立名為 `.env` 的文字檔（注意不要存成 `.env.txt`），內容如下：
 
-```powershell
-uv run --with pyinstaller==6.22.3 pyinstaller --onefile --windowed --name TaiwanStraitMonitor --add-data "$PWD\strait\map.js;strait" desktop.py
-```
+   ```
+   GFW_TOKEN=你的金鑰
+   CLOUDFLARE_RADAR_TOKEN=你的金鑰
+   ```
 
-## 指令
+3. 關掉程式再重新打開。
 
-| 指令 | 作用 |
-|---|---|
-| `py run.py update` | 抓一次並重新產生網頁 |
-| `py run.py watch` | 每小時抓一次，Ctrl+C 結束 |
-| `py run.py scheduled` | 給 Windows 工作排程器用：遊戲中跳過，結果寫到 `data\schedule.log` |
-| `py run.py serve` | 開本機網頁（只限 127.0.0.1） |
-| `py run.py correct 2026-12-24 aircraft=23 navy=6` | 解析錯誤時人工校正 |
+金鑰等同密碼，不要傳給別人，也不要貼到 GitHub。
 
-網頁：`map.html`（地圖）、`dashboard.html`（趨勢）、`timeline.html`（事件）、`summary.html`（摘要）、`arms.html`（軍備）。
+## 資料與隱私
 
-## 設定
+- 資料只存在你的電腦：`%LOCALAPPDATA%\TaiwanStraitMonitor`。
+- 網頁只有這台電腦打得開（`127.0.0.1`），不會對外開放。
+- 程式沒有帳號、廣告或使用統計，也不會把資料傳給作者。
+- 程式會直接連到各資料來源；打開地圖時，瀏覽器會連到 OpenStreetMap 和 unpkg 下載底圖與地圖程式。這些網站看得到你的 IP 位址，和平常瀏覽網頁一樣。
+- 金鑰只會送到它所屬的服務。
 
-都是選填。金鑰放專案根目錄的 `.env`（不會進 git），只送到各自的主機。
+## 常見問題
 
-| 名稱 | 用途 |
-|---|---|
-| `GFW_TOKEN` | Global Fishing Watch（免費帳號） |
-| `CLOUDFLARE_RADAR_TOKEN` | Cloudflare Radar（免費帳號） |
-| 環境變數 `KUNKO_DIR` | 判斷遊戲模式用的 KUNKO 資料夾位置，預設 `..\Kunko-Core` |
+**網頁是空的，或寫「缺資料」？**
+第一次要等幾分鐘。之後仍缺，代表那天沒有抓到；程式不會用 0 代替。「公告沒寫」則是官方公告沒有提到那個項目。
 
-自動排程的工作名稱是 `StraitMonitor`（需自行在工作排程器建立）：
+**有些來源顯示失敗？**
+個別網站偶爾會拒絕連線或限制次數，其他來源不受影響，下一小時會再試。
 
-```powershell
-Disable-ScheduledTask -TaskName StraitMonitor
-```
+**地圖一片空白？**
+底圖需要網路，請確認沒有被防火牆或廣告阻擋程式擋住。
 
-```powershell
-Enable-ScheduledTask -TaskName StraitMonitor
-```
+**有 Mac 或手機版嗎？**
+沒有。Mac／Linux 可以試著從原始碼執行，但沒有測試過。
 
 ## 資料來源與使用條件
 
-所有來源都是公開的。「公開」不等於可以任意轉載，所以分開標示。查證日期：2026-12-24～27，條款可能變動。
+「公開」不等於可以任意轉載，所以分開標示。查證日期：2026-12-24～27，條款可能變動，使用前請自行確認。
 
 ### ✅ 授權或條款允許這種用法
 
@@ -103,7 +108,7 @@ Enable-ScheduledTask -TaskName StraitMonitor
 | [自由時報 RSS](https://service.ltn.com.tw/RSS) | 非商業使用，註明出處 | 數字、標題、連結 |
 | [adsb.lol](https://www.adsb.lol/) | ODbL 1.0 | 飛機位置 |
 | [adsb.fi](https://adsb.fi)（備援） | 個人非商業，註明並連回 | 飛機位置 |
-| [Open Waters AIS](https://openwaters.io/ais/) | 個人使用免費，須標示各上游來源，原始資料不可轉給他人 | 僅本人查看 |
+| [Open Waters AIS](https://openwaters.io/ais/) | 個人使用免費，須標示各上游來源，原始資料不可轉給他人 | 只在你自己的電腦上顯示 |
 | [Global Fishing Watch](https://globalfishingwatch.org)（Powered by Global Fishing Watch） | CC BY-NC 4.0，非商業 | 雷達偵測與訊號中斷 |
 | [Cloudflare Radar](https://radar.cloudflare.com/) | CC BY-NC 4.0，非商業 | 網路流量與中斷 |
 | [Open-Meteo](https://open-meteo.com/en/terms) | 非商業免費，CC BY 4.0 | 海象 |
@@ -131,28 +136,53 @@ Open-Meteo 與 Open Waters 的 `robots.txt` 擋一般爬蟲；本專案是依它
 
 國防部網站（`robots.txt` 禁止）、中國海事局（回 403）、PLATracker（禁止爬取）、需要付費的服務。
 
-## 測試
+## 已知限制
+
+- 航行警告只有日本發布的部分，不含中國海事局大部分公告，也沒有飛航公告（NOTAM）。
+- 警告的有效期間是整段起訖，不代表每天每個時段都在進行，請看原文。
+- 新聞來源只保留最近的內容，程式沒開的那幾天可能補不回來。
+- 軍方／公務機艦是依國籍、類型、名稱等公開欄位推測，可能有誤。
+- 位置每小時取樣一次，不是即時，軌跡也很粗略。
+- 兵力數量是美方年度估計，由人工整理；兩版報告的算法可能不同，增減不等於實際新增或退役的數量。
+
+## 給開發者
+
+需要 Python 3.10 以上，執行時不需安裝任何套件。
 
 ```powershell
-py -m unittest
+git clone https://github.com/tangfuyu0603-ship-it/taiwan-strait-monitor.git
+cd taiwan-strait-monitor
+py run.py update
+py run.py serve
 ```
 
-## 專案結構
+接著開 <http://127.0.0.1:8765/dashboard.html>。從原始碼執行時，資料放在專案的 `data/`，`.env` 放在專案根目錄；兩者都不會進 git。
+
+| 指令 | 作用 |
+|---|---|
+| `py run.py update` | 抓一次並重新產生網頁 |
+| `py run.py watch` | 每小時抓一次，Ctrl+C 結束 |
+| `py run.py serve` | 開本機網頁 |
+| `py run.py scheduled` | 抓一次，結果寫到 `data\schedule.log`，適合給 Windows 工作排程器用 |
+| `py run.py correct 2026-12-24 aircraft=23 navy=6` | 解析錯誤時人工校正某一天 |
+| `py -m unittest` | 執行測試 |
+
+打包成 `.exe`（需要 [uv](https://docs.astral.sh/uv/)），成品在 `dist/`：
+
+```powershell
+uv run --with pyinstaller==6.22.3 pyinstaller --onefile --windowed --name TaiwanStraitMonitor --add-data "$PWD\strait\map.js;strait" desktop.py
+```
+
+```
+公開來源 ──每小時──> strait/（解析、濾掉我國軍事資料）──> strait.db ──> 本機網頁
+```
 
 | 路徑 | 內容 |
 |---|---|
+| `desktop.py` | 安裝版的視窗與自動更新 |
 | `run.py` | 指令入口 |
 | `strait/` | 抓取、解析、分析、網頁產生 |
 | `tests/` | 單元測試 |
-| `data/` | 資料庫、網頁、紀錄（不進 git） |
-
-## 已知限制
-
-- 不含中國海事局大部分公告，也沒有 NOTAM。
-- RSS 只保留最近幾十則；沒抓到的日子顯示「缺資料」，不補 0。
-- 飛機、船舶的分類是依公開欄位推測。
-- 航行警告的有效期間是整段起訖，沒有拆出每日時段，請看原文。
-- 看不到 KUNKO 網頁上手動開關的遊戲模式。
 
 ## 授權
 

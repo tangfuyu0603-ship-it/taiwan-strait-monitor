@@ -137,10 +137,21 @@ def _health_section(health):
             f"<th>採用則數</th></tr>{body}</table>")
 
 
+def _missing_notice(store, now):
+    labels = dict(CHARTS)
+    lines = []
+    for m in store.misses((now.date() - timedelta(days=2)).isoformat()):
+        what = "、".join(labels[f] for f in m["fields"].split(","))
+        said = f"{what}可能沒抓到，請看原文" if m["unparsed"] else f"軍聞社公告沒寫{what}（不代表零）"
+        lines.append(f'<p class="note">注意：{m["day"]} {said}　<a href="{escape(m["url"])}">原文</a></p>')
+    return "".join(lines)
+
+
 def render(store):
     now = datetime.now(TAIPEI)
     body = (
         f'<h1>總覽</h1><p class="sub">產生時間 {now:%Y-%m-%d %H:%M}（台北）</p>'
+        f'{_missing_notice(store, now)}'
         '<p class="note">限制：軍機、軍艦常關閉訊號，沒看到不代表不存在。「公告沒寫」是官方公告沒提到、「缺資料」是沒抓到，都不代表零。</p>'
         f"{_data_section(store.daily())}"
         f"{_traffic_section(store.metric('網路流量（相對值）'))}"

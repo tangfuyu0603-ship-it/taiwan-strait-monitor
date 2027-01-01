@@ -28,6 +28,16 @@ class DescribeTest(unittest.TestCase):
     def test_rocket_debris(self):
         self.assertEqual(describe("SPACE DEBRIS", box(18, 120))["activity"], "火箭／太空殘骸落下")
 
+    def test_daily_hours_are_shown_in_taipei_time(self):
+        hours = lambda text: describe(text, box(23, 122))["hours"]
+        self.assertEqual(hours("GUNNERY. 2300Z TO 0900Z COMMENCING\nDAILY 30 NOV TO 03 DEC."),
+                         "每天 07:00–17:00")
+        self.assertEqual(hours("BOMBING. 2100Z TO 1500Z COMMENCING DAILY 22 DEC"), "每天 05:00–23:00")
+        self.assertEqual(hours("GUNNERY. 1400Z TO 2000Z DAILY 01 TO 31 DEC."), "每天 22:00–隔天 04:00")
+        self.assertEqual(hours("2300Z TO 0600Z COMMENCING DAILY 27 DEC, 2300Z TO 0900Z DAILY 29 DEC."),
+                         "每天 07:00–14:00、07:00–17:00（不同日期不同，請看原文）")
+        self.assertIsNone(hours("SPACE DEBRIS. 270000Z TO 270600Z DEC."))
+
 
 if __name__ == "__main__":
     unittest.main()

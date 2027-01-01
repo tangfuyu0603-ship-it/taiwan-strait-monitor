@@ -143,6 +143,7 @@ function popup(item) {
   add("div", `哪一國：${item.country || "公告沒寫"}`);
   add("div", `位置：${item.place || "見地圖"}`);
   add("div", `${item.start} 至 ${item.end || "另行通知"}（台北日期）`);
+  if (item.hours) add("div", `${item.hours}（台灣時間）`);
   add("div", "發布：日本海上保安廳");
   add("pre", item.text);
   const link = add("a", "原始公告");

@@ -30,6 +30,7 @@ def build_export(store, now=None):
     return {
         "version": VERSION,
         "generated_at": now.isoformat(timespec="seconds"),
+        "missing": store.misses((now.date() - timedelta(days=2)).isoformat()),
         "labels": dict(CHARTS),
         "daily": daily,
         "alerts": [a for a in anomalies(series(store))
@@ -58,7 +59,7 @@ def build_map_export(store, now=None):
         "generated_at": now.isoformat(timespec="seconds"),
         "tracks": [t for t in _positions(store)["tracks"] if t["category"] not in CIVIL],
         "warnings": [{k: w[k] for k in ("kind", "title", "url", "shapes", "start", "end",
-                                       "activity", "place", "country")}
+                                       "activity", "place", "country", "hours")}
                      for w in _warning_items(store)],
         "gps": _gps_cells(store),
         **_gfw(store),

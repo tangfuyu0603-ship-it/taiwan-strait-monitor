@@ -25,6 +25,7 @@ CREATE TABLE IF NOT EXISTS positions(
 CREATE TABLE IF NOT EXISTS latest(
     type TEXT, id TEXT, name TEXT, category TEXT, lat REAL, lon REAL, speed REAL, course REAL,
     seen TEXT, source TEXT, fetched_at TEXT, PRIMARY KEY(type, id));
+CREATE TABLE IF NOT EXISTS misses(day TEXT PRIMARY KEY, url TEXT, fields TEXT, unparsed INTEGER);
 CREATE TABLE IF NOT EXISTS seen(url TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS events(
     url TEXT PRIMARY KEY, source TEXT, title TEXT, category TEXT, day TEXT, fetched_at TEXT);
@@ -85,6 +86,18 @@ class Store:
             for field, value in values.items():
                 self.db.execute(f"UPDATE overrides SET {field}=? WHERE day=?",
                                 (value, day.isoformat()))
+
+    def set_miss(self, day, url, fields, unparsed):
+        """官方有發布、但缺數字的日子；fields 空的表示已經齊了。"""
+        with self.db:
+            if fields:
+                self.db.execute("INSERT OR REPLACE INTO misses VALUES(?,?,?,?)",
+                                (day, url, ",".join(fields), int(unparsed)))
+            else:
+                self.db.execute("DELETE FROM misses WHERE day=?", (day,))
+
+    def misses(self, since):
+        return [dict(r) for r in self.db.execute("SELECT * FROM misses WHERE day>=? ORDER BY day", (since,))]
 
     def add_warning(self, key, title, url, warning, now):
         """warning 為 None 表示看過但不採用（範圍外或無法解析），記下來避免重抓。"""

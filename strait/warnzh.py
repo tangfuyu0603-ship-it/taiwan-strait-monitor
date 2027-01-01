@@ -53,10 +53,30 @@ def _place(shapes):
     return f"{place[0]}{_DIRECTIONS[round(bearing / 45) % 8]}方約 {round(distance / 10) * 10} 公里"
 
 
+_DAILY_HOURS = re.compile(r"\b(\d{4})Z\s+TO\s+(\d{4})Z\s+(?:COMMENCING\s+)?DAILY\b")
+
+
+def _hours(text):
+    """公告的每日時段，從 UTC 換成台灣時間。只認明寫 DAILY 的；單次的起訖看原文。"""
+    def local(value):
+        return f"{(int(value[:2]) + 8) % 24:02d}:{value[2:]}"
+
+    spans = []
+    for start, end in _DAILY_HOURS.findall(text):
+        start, end = local(start), local(end)
+        span = f"{start}–{'隔天 ' if end <= start else ''}{end}"
+        if span not in spans:
+            spans.append(span)
+    if not spans:
+        return None
+    return "每天 " + "、".join(spans) + ("（不同日期不同，請看原文）" if len(spans) > 1 else "")
+
+
 def describe(text, shapes):
     text = (text or "").upper()
     return {
         "activity": "、".join(name for name, pattern in _ACTIVITIES if re.search(pattern, text)) or None,
         "place": _place(shapes),
+        "hours": _hours(text),
         "country": next((name for name, pattern in _COUNTRIES if re.search(pattern, text)), None),
     }

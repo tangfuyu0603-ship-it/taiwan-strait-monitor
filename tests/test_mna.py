@@ -55,6 +55,26 @@ class MilitaryNewsTest(unittest.TestCase):
         context = tls_context(FEED)
         self.assertTrue(context.check_hostname)
 
+    def misses(self, *texts):
+        store = Store(":memory:")
+        collect_mna(store, lambda url, data=None: feed(*texts))
+        return [(m["day"], m["fields"], m["unparsed"]) for m in store.misses("2026-12-01")]
+
+    def test_announcement_without_aircraft_figure_is_noted(self):
+        self.assertEqual(self.misses("至上午6時止，偵獲共艦5艘及公務船1艘。"),
+                         [("2026-12-25", "aircraft", 0)])
+
+    def test_figure_in_the_text_that_was_not_picked_up_is_marked_as_ours(self):
+        self.assertEqual(self.misses("至上午6時止，偵獲共艦5艘，中共軍機在西南空域活動。"),
+                         [("2026-12-25", "aircraft", 1)])
+        self.assertEqual(self.misses("今日清晨偵獲俄羅斯軍機2架次。"), [("2026-12-25", "aircraft,navy", 1)])
+
+    def test_note_goes_away_once_the_day_is_complete(self):
+        store = Store(":memory:")
+        collect_mna(store, lambda url, data=None: feed("至上午6時止，偵獲共艦5艘。"))
+        collect_mna(store, lambda url, data=None: feed(DAILY, PARTIAL))
+        self.assertEqual(store.misses("2026-12-01"), [])
+
 
 if __name__ == "__main__":
     unittest.main()
